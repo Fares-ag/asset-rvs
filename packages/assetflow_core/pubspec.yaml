@@ -1,0 +1,16 @@
+name: assetflow_core
+description: Shared models, services, and config for AssetFlow Pro (inventory + admin apps).
+publish_to: "none"
+version: 1.0.0
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  firebase_core: ^4.2.1
+  firebase_auth: ^6.1.2
+  cloud_firestore: ^6.1.0
+  firebase_storage: ^13.0.4
+  cloud_functions: 6.0.4

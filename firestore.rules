@@ -1,0 +1,46 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper: true if the current user is listed as admin in the admins collection
+    function isAdmin() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.isAdmin == true;
+    }
+
+    // Users: each user can read/write their own doc (required for sign-in/signup merge).
+    // Admins can read and update any user (e.g. role changes).
+    match /users/{userId} {
+      allow read, write: if request.auth != null
+        && (request.auth.uid == userId || isAdmin());
+    }
+
+    // Admins: any authenticated user can read (for admin checks). Only admins can write.
+    // First admin must be created manually in Firebase Console (admins/<your-uid> with isAdmin: true).
+    match /admins/{adminId} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && isAdmin();
+    }
+
+    // Auth logs: only admins can read and create
+    match /authLogs/{logId} {
+      allow read, write: if request.auth != null && isAdmin();
+    }
+
+    // Items: users can access own items; admins can read all (e.g. Super Admin dashboard)
+    match /items/{itemId} {
+      allow read: if request.auth != null
+        && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if request.auth != null && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if request.auth != null
+        && (resource.data.userId == request.auth.uid || isAdmin());
+
+      match /{subcollection} {
+        allow read, write: if request.auth != null
+          && (get(/databases/$(database)/documents/items/$(itemId)).data.userId == request.auth.uid
+              || isAdmin());
+      }
+    }
+  }
+}

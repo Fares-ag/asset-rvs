@@ -1,0 +1,8 @@
+{
+  "name": "set-storage-cors",
+  "private": true,
+  "description": "One-time script to set CORS on Firebase Storage bucket",
+  "dependencies": {
+    "@google-cloud/storage": "^7.14.0"
+  }
+}
